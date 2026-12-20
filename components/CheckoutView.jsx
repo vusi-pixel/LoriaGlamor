@@ -150,7 +150,8 @@ function Checkout({ bag, total, pieces, tempPrices, onPlaced }) {
       });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(answer.error || "We couldn't place your order just now. Please try again in a moment.");
-      const order = { id: answer.id, total: answer.total, lines: bag, number: v.number, location: v.location, payment };
+      const placed = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date());
+      const order = { id: answer.id, total: answer.total, lines: bag, name: v.name, number: v.number, location: v.location, payment, placed, tempPrices };
       if (!calm()) await gsap.to(page.current, { autoAlpha: 0, y: -24, duration: 0.5, ease: "power2.in" });
       window.scrollTo({ top: 0, behavior: "instant" });
       onPlaced(order);

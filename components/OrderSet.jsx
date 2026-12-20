@@ -1,9 +1,10 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { art, money, tint } from "@/lib/helpers";
 import { calm, gsap, useGSAP } from "@/lib/gsap";
+import { downloadReceipt } from "@/lib/receipt";
 import BagArt from "./BagArt";
 import { Arrow, ArrowLink } from "./Ui";
 
@@ -12,6 +13,7 @@ const SPARKS = 18;
 /** Shown once an order is placed: every piece drops into the bag, the bag is sealed, and the order is set. */
 export default function OrderSet({ order }) {
   const root = useRef(null);
+  const [receipt, setReceipt] = useState(""); // "", busy, saved or failed
   const items = order.lines.reduce((t, l) => t + l.qty, 0);
   const pay = order.payment;
 
@@ -48,10 +50,16 @@ export default function OrderSet({ order }) {
     { scope: root },
   );
 
-  const next =
-    pay.method === "card"
-      ? `We'll check your pieces are in stock, then send a secure card payment link to ${order.number}.`
-      : `We'll check your pieces are in stock, then send a ${pay.network} payment request to ${pay.momo}. Approve it on your phone to pay.`;
+  const save = async () => {
+    if (receipt === "busy") return;
+    setReceipt("busy");
+    try {
+      await downloadReceipt(order);
+      setReceipt("saved");
+    } catch {
+      setReceipt("failed");
+    }
+  };
   const paying = pay.method === "card" ? `${pay.card.brand} •••• ${pay.card.last4}` : pay.network;
 
   return (
@@ -73,7 +81,7 @@ export default function OrderSet({ order }) {
         <div data-words data-reveal="each" className="relative mt-4 grid max-w-4xl justify-items-center gap-4">
           <p className="label text-gold">Order {order.id}</p>
           <h1 tabIndex={-1} className="display text-hero outline-0">Your order is set</h1>
-          <p className="max-w-xl text-cream/75">{next}</p>
+          <p className="max-w-xl text-lg text-cream/80">We have received your order. Thank you for shopping with us.</p>
           <dl className="mt-3 grid w-full max-w-2xl divide-cream/15 border-y border-cream/15 text-left max-sm:divide-y sm:grid-cols-[1.3fr_1fr_.8fr] sm:divide-x">
             <div className="grid gap-2 p-4">
               <dt className="label text-gold">Pieces</dt>
@@ -95,6 +103,16 @@ export default function OrderSet({ order }) {
             <Link href="/shop" className="inline-flex min-h-[54px] items-center justify-between gap-7 rounded-[3px] bg-cream px-[22px] text-[13px] font-medium tracking-[.09em] text-wine uppercase transition-colors duration-300 hover:bg-gold">
               Continue shopping<Arrow className="size-[13px]" />
             </Link>
+            <button type="button" id="receipt" onClick={save} aria-busy={receipt === "busy" || undefined} className="group inline-flex min-h-[54px] items-center gap-3 rounded-[3px] border border-cream/40 px-[22px] text-[13px] font-medium tracking-[.09em] text-cream uppercase transition duration-300 hover:border-gold hover:bg-cream/5">
+              {receipt === "busy" ? (
+                <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-cream/25 border-t-gold" />
+              ) : (
+                <svg aria-hidden viewBox="0 0 20 20" className="size-4 fill-none stroke-gold stroke-[1.7] transition-transform duration-300 group-hover:translate-y-0.5">
+                  {receipt === "saved" ? <path d="M4.5 10.5l3.6 3.6 7.4-8" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M10 3v10m-4-4 4 4 4-4M4 16.5h12" strokeLinecap="round" strokeLinejoin="round" />}
+                </svg>
+              )}
+              {{ busy: "Preparing receipt…", saved: "Receipt downloaded", failed: "Try the receipt again" }[receipt] ?? "Download receipt"}
+            </button>
             <ArrowLink href="/" className="text-cream">Back to home</ArrowLink>
           </div>
         </div>
