@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-italiana), Didot, serif;
+  --font-body: var(--font-hanken), system-ui, sans-serif;
+}
+
+@theme {
+  --color-wine: #47010b;
+  --color-wine-light: #650a1a;
+  --color-cream: #fffbf3;
+  --color-paper: #fffefa;
+  --color-ink: #2f0509;
+  --color-soft: #7b5357;
+  --color-gold: #d9a55a;
+  --color-gem: #8b35cf;
+  --color-blush: #f3dfdf;
+  --color-line: #47010b24;
+  --color-edge: #47010b50;
+  --color-alert: #b00020;
+
+  --text-hero: clamp(2.9rem, 7vw, 6.5rem);
+  --text-camp: clamp(2.6rem, 5.4vw, 5rem);
+  --text-panel: clamp(2.5rem, 4.9vw, 4.6rem);
+  --text-title: clamp(2rem, 3.5vw, 3.1rem);
+
+  --ease-soft: cubic-bezier(0.2, 0.75, 0.15, 1);
+}
+
+:root {
+  --pad: clamp(16px, 4vw, 58px);
+  color-scheme: light;
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; scroll-padding-top: 100px; background: var(--color-cream); }
+  html:has(dialog[open]) { overflow: hidden; }
+  body { @apply bg-cream font-body text-[15px] leading-relaxed text-ink antialiased; overflow-x: clip; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-gem); outline-offset: 3px; }
+  main:focus { outline: 0; }
+  ::selection { background: var(--color-gem); color: #fff; }
+}
+
+@utility display { font-family: var(--font-display); line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance; }
+@utility label { font-size: 12px; line-height: 1.5; letter-spacing: 0.11em; text-transform: uppercase; }
+@utility section { padding: clamp(48px, 6.2vw, 92px) var(--pad); }
+
+/* Text lines rise out of a mask; the extra room keeps tails like g and y whole. */
+.line-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; }
+
+/* Hidden until GSAP brings them in. Left visible without JavaScript or with reduced motion. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal="self"], [data-reveal="each"] > * { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}
+
+/* Splash: hidden for return visits and without JavaScript; opened through a growing hole where the diamond lands. */
+#splash {
+  --r: 0px;
+  -webkit-mask: radial-gradient(circle at var(--x, 50%) var(--y, 100%), transparent var(--r), #000 calc(var(--r) + 1px));
+  mask: radial-gradient(circle at var(--x, 50%) var(--y, 100%), transparent var(--r), #000 calc(var(--r) + 1px));
+  /* if the page's code ever fails to load, never leave the splash covering the shop */
+  animation: splash-failsafe 0s 9s forwards;
+}
+html:not([data-splash="show"]) #splash { display: none; }
+@media (scripting: none) { #splash { display: none; } }
+@keyframes splash-failsafe { to { visibility: hidden; pointer-events: none; } }
