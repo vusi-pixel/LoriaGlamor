@@ -26,8 +26,13 @@ export async function POST(request) {
 
   const pay = o.payment ?? {};
   let payment;
-  if (pay.method === "card") payment = "Card: send a secure payment link";
-  else if (pay.method === "momo" && SETTINGS.mobileMoney.includes(pay.network) && text(pay.momo, 40) && digits(pay.momo) >= 7)
+  if (pay.method === "card") {
+    // The checkout sends only the card's brand and last four digits; anything else it might carry is ignored.
+    const brand = pay.card?.brand;
+    const last4 = pay.card?.last4;
+    if (!SETTINGS.cardBrands.includes(brand) || typeof last4 !== "string" || !/^\d{4}$/.test(last4)) return no("Check your card details.");
+    payment = `Card: ${brand} •••• ${last4}, send a secure payment link`;
+  } else if (pay.method === "momo" && SETTINGS.mobileMoney.includes(pay.network) && text(pay.momo, 40) && digits(pay.momo) >= 7)
     payment = `Mobile money: ${pay.network}, ${pay.momo.trim()}`;
   else return no("Choose how you'd like to pay.");
 

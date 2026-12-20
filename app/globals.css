@@ -68,3 +68,10 @@
 html:not([data-splash="show"]) #splash { display: none; }
 @media (scripting: none) { #splash { display: none; } }
 @keyframes splash-failsafe { to { visibility: hidden; pointer-events: none; } }
+
+/* Checkout card: each typed character rises into place. */
+@keyframes digit-in { from { opacity: 0; transform: translateY(60%) scale(0.7); filter: blur(3px); } }
+@keyframes brand-in { from { opacity: 0; transform: translateY(-40%); letter-spacing: 0.4em; } }
+.digit-in { display: inline-block; animation: digit-in 0.38s var(--ease-soft) both; }
+.brand-in { animation: brand-in 0.6s var(--ease-soft) both; }
+@media (prefers-reduced-motion: reduce) { .digit-in, .brand-in { animation: none; } }

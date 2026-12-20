@@ -23,6 +23,8 @@ While editing code, `npm run dev` reloads changes instantly.
 Every order placed on the site is added to **orders.csv** in this folder (open it in Excel), and a line appears in the start.cmd window.
 This works while the site runs on this computer. Hosting it online needs somewhere else to send orders, such as email or a database.
 
+**Card payments:** the card a customer types appears on the card picture at checkout, but the details never leave their browser. The order only records the card type and last four digits (e.g. "Card: Visa •••• 4242"). You then send them a secure payment link from your payment provider. The site takes no money itself. To change which cards you accept, edit `cardBrands` in `lib/settings.js`.
+
 ## Online (Netlify)
 The site deploys from GitHub to Netlify. On Netlify, orders are kept in Netlify Blobs instead of orders.csv.
 See them at **/orders** on the live site, with the password set as `ORDERS_PASSWORD` in Netlify (Site configuration, Environment variables).

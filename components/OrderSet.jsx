@@ -1,17 +1,19 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useRef } from "react";
 import { art, money, tint } from "@/lib/helpers";
 import { calm, gsap, useGSAP } from "@/lib/gsap";
 import BagArt from "./BagArt";
-import { ArrowLink, Button } from "./Ui";
+import { Arrow, ArrowLink } from "./Ui";
 
-const SPARKS = 14;
+const SPARKS = 18;
 
 /** Shown once an order is placed: every piece drops into the bag, the bag is sealed, and the order is set. */
 export default function OrderSet({ order }) {
   const root = useRef(null);
   const items = order.lines.reduce((t, l) => t + l.qty, 0);
+  const pay = order.payment;
 
   useGSAP(
     () => {
@@ -19,60 +21,81 @@ export default function OrderSet({ order }) {
       const flies = gsap.utils.toArray("[data-fly]", root.current);
       if (calm()) {
         gsap.set(flies, { autoAlpha: 0 });
-        return gsap.set("[data-seal]", { autoAlpha: 1 });
+        return gsap.set(["[data-seal]", "[data-rays]"], { autoAlpha: 1 });
       }
       const tl = gsap.timeline({ delay: 0.1 });
-      tl.from("[data-body]", { y: -90, rotation: -6, opacity: 0, duration: 1, ease: "bounce.out" })
+      tl.from("[data-glow]", { scale: 0.3, autoAlpha: 0, duration: 1.6, ease: "power2.out" })
+        .from("[data-body]", { y: -90, rotation: -6, opacity: 0, duration: 1, ease: "bounce.out" }, 0)
         .fromTo("[data-handle]", { rotation: -30 }, { rotation: 0, transformOrigin: "50% 100%", duration: 1.4, ease: "elastic.out(1,.3)" }, 0.35);
       flies.forEach((f, i) => {
-        const at = 0.85 + i * 0.26;
-        tl.fromTo(f, { y: -320, x: gsap.utils.random(-70, 70), rotation: gsap.utils.random(-45, 45), autoAlpha: 1 }, { y: 36, x: 0, rotation: 0, duration: 0.6, ease: "power2.in" }, at)
+        const at = 0.85 + i * 0.24;
+        tl.fromTo(f, { y: -320, x: gsap.utils.random(-80, 80), rotation: gsap.utils.random(-45, 45), autoAlpha: 1 }, { y: 36, x: 0, rotation: 0, duration: 0.6, ease: "power2.in" }, at)
           .to("[data-body]", { scaleY: 0.95, scaleX: 1.03, transformOrigin: "50% 100%", duration: 0.1, yoyo: true, repeat: 1, ease: "power1.out" }, at + 0.55)
           .set(f, { autoAlpha: 0 }, at + 0.62);
       });
       tl.fromTo("[data-seal]", { autoAlpha: 0, scale: 0, rotation: -40 }, { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.7, ease: "back.out(2.2)" }, "+=0.2")
         .fromTo("[data-check]", { strokeDashoffset: 30 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, "<0.4")
+        .fromTo("[data-ring]", { scale: 1, autoAlpha: 1 }, { scale: 3.4, autoAlpha: 0, duration: 1.1, ease: "power2.out" }, "<")
         .fromTo(
           "[data-spark]",
           { x: 0, y: 0, scale: 0, autoAlpha: 1 },
-          { x: (i) => Math.cos((i / SPARKS) * Math.PI * 2) * gsap.utils.random(70, 120), y: (i) => Math.sin((i / SPARKS) * Math.PI * 2) * gsap.utils.random(70, 120), scale: 1, autoAlpha: 0, rotation: 90, duration: 1.2, ease: "power3.out" },
+          { x: (i) => Math.cos((i / SPARKS) * Math.PI * 2) * gsap.utils.random(80, 150), y: (i) => Math.sin((i / SPARKS) * Math.PI * 2) * gsap.utils.random(80, 150), scale: 1, autoAlpha: 0, rotation: 135, duration: 1.3, ease: "power3.out" },
           "<",
         )
-        .fromTo("[data-words] > *", { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.08, ease: "power3.out" }, "<0.1");
+        .fromTo("[data-rays]", { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.6, ease: "power2.out" }, "<")
+        .fromTo("[data-words] > *", { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.09, ease: "power3.out" }, "<0.1");
     },
     { scope: root },
   );
 
   const next =
-    order.payment.method === "card"
+    pay.method === "card"
       ? `We'll check your pieces are in stock, then send a secure card payment link to ${order.number}.`
-      : `We'll check your pieces are in stock, then send a ${order.payment.network} payment request to ${order.payment.momo}. Approve it on your phone to pay.`;
+      : `We'll check your pieces are in stock, then send a ${pay.network} payment request to ${pay.momo}. Approve it on your phone to pay.`;
+  const paying = pay.method === "card" ? `${pay.card.brand} •••• ${pay.card.last4}` : pay.network;
 
   return (
-    <section ref={root} id="order-set" className="grid min-h-[calc(100svh-76px)] place-items-center px-(--pad) pt-28 pb-20 text-center">
+    <section ref={root} id="order-set" className="relative isolate grid min-h-[calc(100svh-64px)] place-items-center overflow-hidden bg-wine px-(--pad) pt-24 pb-20 text-center text-cream md:min-h-[calc(100svh-76px)]">
+      <span aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_25%,#800f23,transparent_65%)]" />
       <div className="grid justify-items-center">
-        <BagArt lines={order.lines.slice(0, 5)} className="mx-auto">
-          {Array.from({ length: SPARKS }, (_, i) => (
-            <span key={i} data-spark className={`invisible absolute top-[130px] left-1/2 z-30 -mt-1 -ml-1 size-2 rotate-45 ${i % 3 ? "bg-gold" : "bg-gem"}`} />
-          ))}
-        </BagArt>
-        <div data-words data-reveal="each" className="mt-4 grid max-w-4xl justify-items-center gap-4">
-          <p className="label text-soft">Order {order.id}</p>
+        <div className="relative">
+          <span data-glow aria-hidden className="absolute top-[62%] left-1/2 size-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#ffe9c430,transparent_60%)]" />
+          <span data-rays aria-hidden className="invisible absolute top-[62%] left-1/2 size-[560px] -translate-x-1/2 -translate-y-1/2">
+            <span className="block size-full rounded-full motion-safe:animate-[spin_60s_linear_infinite] bg-[repeating-conic-gradient(#d9a55a26_0_4deg,transparent_4deg_18deg)] [mask:radial-gradient(circle,#000_15%,transparent_65%)]" />
+          </span>
+          <BagArt lines={order.lines.slice(0, 5)} tone="light" className="mx-auto">
+            <span data-ring className="invisible absolute top-[96px] left-1/2 z-30 -ml-[34px] size-[68px] rounded-full border-2 border-gold" />
+            {Array.from({ length: SPARKS }, (_, i) => (
+              <span key={i} data-spark className={`invisible absolute top-[130px] left-1/2 z-30 -mt-1 -ml-1 size-2 rotate-45 ${i % 3 ? "bg-gold" : "bg-cream"}`} />
+            ))}
+          </BagArt>
+        </div>
+        <div data-words data-reveal="each" className="relative mt-4 grid max-w-4xl justify-items-center gap-4">
+          <p className="label text-gold">Order {order.id}</p>
           <h1 tabIndex={-1} className="display text-hero outline-0">Your order is set</h1>
-          <p className="max-w-xl text-soft">{next}</p>
-          <div className="mt-2 flex items-center gap-4">
-            <div className="flex -space-x-3">
-              {order.lines.slice(0, 6).map((l) => (
-                <span key={`${l.id}-${l.size}-${l.colour}`} className="relative block h-16 w-12 overflow-hidden ring-3 ring-cream" style={{ background: tint(l.item, l.colour) }}>
-                  <Image src={art(l.item, l.colour).src} alt="" fill sizes="48px" className="object-cover" />
+          <p className="max-w-xl text-cream/75">{next}</p>
+          <dl className="mt-3 grid w-full max-w-2xl divide-cream/15 border-y border-cream/15 text-left max-sm:divide-y sm:grid-cols-[1.3fr_1fr_.8fr] sm:divide-x">
+            <div className="grid gap-2 p-4">
+              <dt className="label text-gold">Pieces</dt>
+              <dd className="flex items-center gap-3">
+                <span className="flex -space-x-3">
+                  {order.lines.slice(0, 4).map((l) => (
+                    <span key={`${l.id}-${l.size}-${l.colour}`} className="relative block h-12 w-9 overflow-hidden rounded-[2px] ring-2 ring-wine" style={{ background: tint(l.item, l.colour) }}>
+                      <Image src={art(l.item, l.colour).src} alt="" fill sizes="36px" className="object-cover" />
+                    </span>
+                  ))}
                 </span>
-              ))}
+                {items} {items === 1 ? "item" : "items"}
+              </dd>
             </div>
-            <p className="text-left"><span className="block">{items} {items === 1 ? "item" : "items"}</span><span className="text-soft tabular-nums">{money(order.total)}</span></p>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-            <Button href="/shop">Continue shopping</Button>
-            <ArrowLink href="/">Back to home</ArrowLink>
+            <div className="grid gap-2 p-4"><dt className="label text-gold">Paying by</dt><dd>{paying}</dd></div>
+            <div className="grid gap-2 p-4"><dt className="label text-gold">Total</dt><dd className="font-display text-[32px] leading-none tabular-nums">{money(order.total)}</dd></div>
+          </dl>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+            <Link href="/shop" className="inline-flex min-h-[54px] items-center justify-between gap-7 rounded-[3px] bg-cream px-[22px] text-[13px] font-medium tracking-[.09em] text-wine uppercase transition-colors duration-300 hover:bg-gold">
+              Continue shopping<Arrow className="size-[13px]" />
+            </Link>
+            <ArrowLink href="/" className="text-cream">Back to home</ArrowLink>
           </div>
         </div>
       </div>
