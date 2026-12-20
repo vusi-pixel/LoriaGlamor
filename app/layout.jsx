@@ -1,7 +1,6 @@
 import localFont from "next/font/local";
 import BagDrawer from "@/components/BagDrawer";
 import Footer from "@/components/Footer";
-import Announce from "@/components/Announce";
 import Header from "@/components/Header";
 import Splash, { SPLASH_SCRIPT } from "@/components/Splash";
 import { StoreProvider } from "@/components/Store";
@@ -28,7 +27,6 @@ export default async function RootLayout({ children }) {
           <a href="#main" className="fixed top-3 left-3 z-50 -translate-y-24 bg-wine px-5 py-3 text-cream focus:translate-y-0">
             Skip to content
           </a>
-          <Announce />
           <Header />
           <main id="main" tabIndex={-1}>{children}</main>
           <Footer />

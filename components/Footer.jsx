@@ -20,18 +20,16 @@ export default function Footer() {
   }, { scope: big });
 
   return (
-    <footer className="on-wine relative isolate overflow-hidden bg-[#2a0006] px-(--pad) pb-6">
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-gold/70 to-transparent" />
-      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_115%,#5c0716,transparent_60%)]" />
-      <div className="flex flex-wrap justify-between gap-x-16 gap-y-7 pt-[clamp(44px,5vw,76px)] pb-[clamp(40px,6vw,90px)]">
-        <div className="grid gap-3"><p className="label flex items-center gap-2.5 text-gold"><span className="size-1.5 rotate-45 bg-gold" />Loria Glamor</p><p className="display max-w-[16ch] text-[clamp(1.8rem,2.8vw,2.6rem)]">Dresses, sets, tops, menswear and jewellery.</p></div>
+    <footer className="overflow-hidden px-(--pad) pb-6">
+      <div className="flex flex-wrap justify-between gap-x-16 gap-y-7 border-t border-line pt-9 pb-[clamp(40px,6vw,90px)]">
+        <p>Dresses, sets, tops,<br />menswear and jewellery.</p>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14">
           {[...NAV, ...CATEGORIES.map((c) => [`/shop/${c.id}`, c.name])].map(([href, name]) => (
-            <Link key={href} href={href} className="flex min-h-10 items-center text-soft underline-offset-4 transition-colors duration-300 hover:text-gold hover:underline">{name}</Link>
+            <Link key={href} href={href} className="flex min-h-10 items-center underline-offset-4 hover:underline">{name}</Link>
           ))}
         </nav>
       </div>
-      <div ref={big}><div data-wide><Logo tone="light" sizes="100vw" /></div></div>
+      <div ref={big}><div data-wide><Logo sizes="100vw" /></div></div>
       <small className="mt-6 block border-t border-line pt-4 text-sm text-soft">
         {tempPrices ? "Prices shown are placeholders and will change." : "Loria Glamor"}
       </small>
