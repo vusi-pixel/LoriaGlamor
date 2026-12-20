@@ -45,7 +45,7 @@ export default async function Home() {
       </section>
       <div id="how">
         <Split picture={<DriftPhoto src={photo("gift-pearl")} alt="A boxed jewellery gift set on burgundy satin" sizes="(min-width: 768px) 46vw, 100vw" className={SPLIT_PHOTO} />}>
-          <p className="label text-soft">No account, no card details</p>
+          <p className="label text-soft">No account needed</p>
           <div><Headline as="h2" className="text-panel">Ordering takes a minute</Headline></div>
           <Steps />
           <ArrowLink href="/ordering">How ordering works</ArrowLink>

@@ -8,6 +8,7 @@
 @theme {
   --color-wine: #47010b;
   --color-wine-light: #650a1a;
+  --color-wine-deep: #2a0006;
   --color-cream: #fffbf3;
   --color-paper: #fffefa;
   --color-ink: #2f0509;
@@ -75,3 +76,22 @@ html:not([data-splash="show"]) #splash { display: none; }
 .digit-in { display: inline-block; animation: digit-in 0.38s var(--ease-soft) both; }
 .brand-in { animation: brand-in 0.6s var(--ease-soft) both; }
 @media (prefers-reduced-motion: reduce) { .digit-in, .brand-in { animation: none; } }
+
+/* Wine sections: inside one, the theme's ink, lines and buttons switch to light versions,
+   so everything placed on wine reads correctly without restyling it. */
+.on-wine {
+  --color-ink: #fffbf3;
+  --color-soft: #e6cbc5;
+  --color-line: #fffbf324;
+  --color-edge: #fffbf350;
+  --color-wine: #fffbf3;
+  --color-wine-light: #f3dfdf;
+  --color-cream: #47010b;
+  color: #fffbf3;
+}
+
+/* Announcement strip: the words drift slowly; still for anyone who prefers less motion. */
+@keyframes drift { to { transform: translateX(-50%); } }
+.drift { animation: drift 46s linear infinite; }
+.drift:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .drift { animation: none; } }

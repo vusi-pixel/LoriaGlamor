@@ -13,7 +13,7 @@ const clamp = gsap.utils.clamp;
 
 const Hanger = () => (
   <svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden className="block h-[70px] w-full overflow-visible">
-    <path d="M100 42V31c0-6 9-8 9-17a9 9 0 1 0-18 0" fill="none" stroke="#8d7a66" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    <path d="M100 42V31c0-6 9-8 9-17a9 9 0 1 0-18 0" fill="none" stroke="#cdb497" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     <path d="M100 41c-3 0-6 2-10 5L10 66c-6 2-5 4 0 4h180c5 0 6-2 0-4l-80-20c-4-3-7-5-10-5z" fill="#c98f4e" />
     <path d="M100 41c-3 0-6 2-10 5L10 66l80-15h20l80 15-80-20c-4-3-7-5-10-5z" fill="#e3b173" />
   </svg>
@@ -211,9 +211,14 @@ export default function Rail({ ids }) {
 
   if (!n) return null;
   return (
-    <section ref={hero} id="hero" aria-label="The rail" className="overflow-hidden px-(--pad) pt-[clamp(18px,1.7vw,26px)] pb-[34px] transition-colors duration-700" style={{ backgroundColor: tint(chosen) }}>
+    <section ref={hero} id="hero" aria-label="The rail" className="relative isolate overflow-hidden bg-[#47010b] px-(--pad) pt-[clamp(18px,1.7vw,26px)] pb-[34px]">
+      {/* a soft glow in the chosen piece's colour, so the wine shifts as you browse */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-25 transition-colors duration-700 [mask-image:radial-gradient(ellipse_62%_55%_at_50%_56%,#000,transparent)]" style={{ backgroundColor: tint(chosen) }} />
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_-10%,#7d0d20,transparent_60%)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-gold/60 to-transparent" />
+      <div className="on-wine contents">
       <div className="grid justify-items-center gap-2.5 text-center">
-        <p className="label flex items-center gap-2.5"><span className="size-1.5 rounded-full bg-gem" />The first collection</p>
+        <p className="label flex items-center gap-2.5"><span className="size-1.5 rotate-45 bg-gold" /><span className="text-gold">The first collection</span></p>
         <Headline className="text-hero">Take one off the rail</Headline>
       </div>
       <div className="label mt-[clamp(12px,1.3vw,20px)] flex justify-between gap-4 text-soft">
@@ -234,7 +239,7 @@ export default function Rail({ ids }) {
                 </span>
               </span>
             </span>
-            <span data-tag className="absolute top-[30px] left-1/2 ml-3.5 origin-top-left bg-paper px-2 py-[3px] text-xs font-semibold whitespace-nowrap tabular-nums shadow-[0_2px_7px_#47010b24]">{money(p.price)}</span>
+            <span data-tag className="absolute top-[30px] left-1/2 ml-3.5 origin-top-left bg-paper px-2 py-[3px] text-xs font-semibold text-[#2f0509] whitespace-nowrap tabular-nums shadow-[0_2px_7px_#47010b24]">{money(p.price)}</span>
           </button>
         ))}
       </div>
@@ -252,6 +257,7 @@ export default function Rail({ ids }) {
           <ArrowLink onClick={() => api.current.open()}>Take a closer look</ArrowLink>
         </div>
         <Round id="nx" aria-label="Next piece" d="M1 8h14M9 2l6 6-6 6" onClick={() => api.current.step(1)} />
+      </div>
       </div>
       <LiftDialog {...lift} onClose={() => setLift((l) => ({ ...l, open: false }))} />
     </section>

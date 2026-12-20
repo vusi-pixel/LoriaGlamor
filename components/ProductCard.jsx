@@ -42,6 +42,7 @@ export default function ProductCard({ item: p, index, prefer }) {
             {back && <Image src={back} alt="" fill sizes={SIZES} className={`${face} rotate-y-180`} style={{ objectPosition: p.pos }} />}
           </div>
         </div>
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-2 hidden translate-y-full items-center justify-between bg-[#47010b]/90 px-4 py-3 text-[11px] tracking-[.14em] text-cream uppercase transition-transform duration-500 ease-soft pointer-fine:flex group-hover:translate-y-0">View piece<span className="size-1.5 rotate-45 bg-gold" /></span>
       </div>
       <div className="pt-[11px] md:flex md:justify-between md:gap-3">
         <h3 className="text-[15px] leading-snug font-medium">

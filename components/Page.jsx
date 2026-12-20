@@ -6,8 +6,11 @@ import { Arrow, ArrowLink } from "./Ui";
 
 export function PageHead({ label, title, text }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-16 gap-y-5 px-(--pad) pt-[clamp(40px,6vw,88px)] pb-[clamp(28px,3.6vw,52px)]">
-      <div><p className="label mb-4 text-soft">{label}</p><Headline className="text-hero">{title}</Headline></div>
+    <header className="on-wine relative isolate flex flex-wrap items-end justify-between gap-x-16 gap-y-5 overflow-hidden bg-[#47010b] px-(--pad) pt-[clamp(44px,6.4vw,96px)] pb-[clamp(32px,4vw,58px)]">
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_-20%,#7d0d20,transparent_60%)]" />
+      <span aria-hidden className="pointer-events-none absolute -right-[8vw] -bottom-[18vw] -z-10 size-[42vw] rounded-full border border-gold/15" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-gold/60 to-transparent" />
+      <div><p className="label mb-4 flex items-center gap-2.5 text-gold"><span className="size-1.5 rotate-45 bg-gold" />{label}</p><Headline className="text-hero">{title}</Headline></div>
       {text && <Reveal as="p" className="max-w-[34ch] text-soft">{text}</Reveal>}
     </header>
   );
@@ -37,10 +40,10 @@ export function CollectionCard({ collection: c, count, shape = "aspect-4/5" }) {
   );
 }
 
-/** Photo on one side, words on the other. */
-export function Split({ tint = "#f3dfdf", flip, picture, className = "", children }) {
+/** Photo on one side, words on the other. Wine unless given a tint. */
+export function Split({ tint, flip, picture, className = "", children }) {
   return (
-    <section className={`grid ${flip ? "md:grid-cols-[1.2fr_1fr]" : "md:grid-cols-[1fr_1.2fr]"} ${className}`} style={{ background: tint }}>
+    <section className={`grid ${flip ? "md:grid-cols-[1.2fr_1fr]" : "md:grid-cols-[1fr_1.2fr]"} ${tint ? "" : "on-wine bg-[#47010b] bg-[radial-gradient(ellipse_at_80%_0%,#6e0b1c,transparent_65%)]"} ${className}`} style={tint ? { background: tint } : undefined}>
       <div className={`grid ${flip ? "md:order-2" : ""}`}>{picture}</div>
       <Reveal each className="flex flex-col items-start justify-center gap-[18px] p-[clamp(34px,5.6vw,86px)]">{children}</Reveal>
     </section>
@@ -52,7 +55,7 @@ export function Steps() {
   return (
     <ol className="w-full">
       {["Fill your bag and choose your usual size.", "Add your details and choose card or mobile money.", "Place your order. We confirm stock and send your payment request."].map((t, i) => (
-        <li key={t} className="flex gap-[18px] border-t border-[#47010b2e] py-3.5 last:border-b"><span className="text-soft tabular-nums">{i + 1}</span>{t}</li>
+        <li key={t} className="flex gap-[18px] border-t border-edge py-3.5 last:border-b"><span className="text-soft tabular-nums in-[.on-wine]:text-gold">{i + 1}</span>{t}</li>
       ))}
     </ol>
   );

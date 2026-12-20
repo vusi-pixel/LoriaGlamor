@@ -15,10 +15,10 @@ export const NAV = [
   ["/ordering", "Ordering"],
 ];
 
-export function Logo({ className = "", sizes }) {
+export function Logo({ className = "", sizes, tone }) {
   return (
     <span className={`relative block ${className}`}>
-      <Image src="/brand/wordmark-wine.png" alt="" width={1305} height={250} sizes={sizes} loading="eager" className="h-auto w-full" />
+      <Image src={tone === "light" ? "/brand/wordmark.png" : "/brand/wordmark-wine.png"} alt="" width={1305} height={250} sizes={sizes} loading="eager" className="h-auto w-full" />
       <Image data-gem src="/brand/gem.png" alt="" width={140} height={98} loading="eager" className="absolute top-0 left-[42.3%] h-auto w-[10.73%]" />
     </span>
   );
